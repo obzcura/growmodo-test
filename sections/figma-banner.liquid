@@ -1,0 +1,496 @@
+{% liquid
+  assign section_height = section.settings.section_height
+
+  if section_height == 'small'
+    assign banner_min_height = '420px'
+  elsif section_height == 'large'
+    assign banner_min_height = '700px'
+  else
+    assign banner_min_height = '560px'
+  endif
+%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<section
+  id="FigmaBanner-{{ section.id }}"
+  class="figma-banner section section--{{ section.settings.section_width }} color-{{ section.settings.color_scheme }} spacing-style"
+  style="
+    {% render 'spacing-style', settings: section.settings %}
+    --figma-banner-min-height: {{ banner_min_height }};
+    --figma-banner-radius: {{ section.settings.corner_radius }}px;
+  "
+>
+  <div class="figma-banner__inner">
+    <div class="figma-banner__background" aria-hidden="true">
+      {% if section.settings.mobile_image != blank %}
+        <picture>
+          <source media="(max-width: 992px)" srcset="{{ section.settings.mobile_image | image_url: width: 1400 }}">
+          {{
+            section.settings.image
+            | image_url: width: 2800
+            | image_tag: widths: '900, 1200, 1600, 2200, 2800', class: 'figma-banner__image', loading: 'lazy', alt: ''
+          }}
+        </picture>
+      {% elsif section.settings.image != blank %}
+        {{
+          section.settings.image
+          | image_url: width: 2800
+          | image_tag: widths: '900, 1200, 1600, 2200, 2800', class: 'figma-banner__image', loading: 'lazy', alt: ''
+        }}
+      {% else %}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'figma-banner__image figma-banner__placeholder' }}
+      {% endif %}
+    </div>
+
+    <div class="figma-banner__content">
+      {% if section.settings.eyebrow != blank %}
+        <p class="figma-banner__eyebrow">{{ section.settings.eyebrow | escape }}</p>
+      {% endif %}
+
+      {% if section.settings.heading != blank %}
+        <h2 class="figma-banner__heading">{{ section.settings.heading | escape }}</h2>
+      {% endif %}
+
+      {% if section.settings.body != blank %}
+        <div class="figma-banner__body rte">{{ section.settings.body }}</div>
+      {% endif %}
+
+      {% if section.settings.button_label != blank and section.settings.button_link != blank %}
+        <a
+          class="figma-banner__button"
+          href="{{ section.settings.button_link }}"
+          {% if section.settings.open_in_new_tab %}
+            target="_blank" rel="noopener"
+          {% endif %}
+        >
+          {{ section.settings.button_label | escape }}
+        </a>
+      {% endif %}
+
+      <div class="figma-banner__stats" role="list" aria-label="Banner highlights">
+        <div class="figma-banner__stat" role="listitem">
+          <p class="figma-banner__stat-value">{{ section.settings.stat_1_value | escape }}</p>
+          <p class="figma-banner__stat-label">{{ section.settings.stat_1_label | escape }}</p>
+        </div>
+        <div class="figma-banner__stat--divider"></div>
+        <div class="figma-banner__stat" role="listitem">
+          <p class="figma-banner__stat-value">{{ section.settings.stat_2_value | escape }}</p>
+          <p class="figma-banner__stat-label">{{ section.settings.stat_2_label | escape }}</p>
+        </div>
+        <div class="figma-banner__stat--divider"></div>
+        <div class="figma-banner__stat" role="listitem">
+          <p class="figma-banner__stat-value">{{ section.settings.stat_3_value | escape }}</p>
+          <p class="figma-banner__stat-label">{{ section.settings.stat_3_label | escape }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .figma-banner {
+    overflow: visible;
+  }
+
+  .figma-banner__inner {
+    min-height: var(--figma-banner-min-height);
+    border-radius: var(--figma-banner-radius);
+    overflow: hidden;
+    background: #f2f1f3;
+    position: relative;
+  }
+
+  .figma-banner__background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .figma-banner__background::after {
+    content: none;
+  }
+
+  .figma-banner__content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 32px;
+    padding: 86px 0 116px 100px;
+    position: relative;
+    z-index: 1;
+    max-width: min(100%, 880px);
+    min-height: var(--figma-banner-min-height);
+  }
+
+  .figma-banner__eyebrow {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+
+  .figma-banner__heading {
+    margin: 0;
+    font-size: clamp(2.1rem, 5vw, 4.2rem);
+    line-height: 0.95;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+    font-weight: 800;
+    text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .figma-banner__body {
+    max-width: 545px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: rgba(0, 0, 0, 0.6);
+    text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  }
+
+  .figma-banner__body > *:first-child {
+    margin-top: 0;
+  }
+
+  .figma-banner__body > *:last-child {
+    margin-bottom: 0;
+  }
+
+  .figma-banner__button {
+    width: fit-content;
+    margin-top: 0.5rem;
+    color: rgb(var(--color-foreground-rgb) / 20%);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 1rem;
+    transition: color 0.2s ease;
+    display: none;
+  }
+
+  .figma-banner__button:hover {
+    color: rgb(var(--color-foreground-rgb) / 50%);
+  }
+
+  .figma-banner__stats {
+    display: flex;
+    gap: 32px;
+  }
+
+  .figma-banner__stat {
+    position: relative;
+  }
+
+  .figma-banner__stat-value {
+    margin: 0;
+    font-size: 40px;
+    line-height: 54px;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  .figma-banner__stat-label {
+    margin: 0;
+    font-size: 16px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  .figma-banner__image,
+  .figma-banner__background picture,
+  .figma-banner__background img,
+  .figma-banner__background svg {
+    width: auto;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: left;
+    margin-left: auto;
+  }
+
+  .figma-banner__stat--divider {
+    position: relative;
+  }
+
+  .figma-banner__stat--divider::after {
+    content: '';
+    position: absolute;
+    width: 1px;
+    height: 100%;
+    background: rgb(var(--color-foreground-rgb) / 18%);
+  }
+
+  @media screen and (min-width: 993px) {
+    .figma-banner__content {
+      padding-inline-end: clamp(1.5rem, 2vw, 2.5rem);
+      width: min(58%, 820px);
+    }
+
+    .figma-banner__stats {
+      margin-top: 100px;
+    }
+  }
+
+  @media screen and (max-width: 992px) {
+    .figma-banner__inner {
+      min-height: 853px;
+    }
+
+    .figma-banner__content {
+      width: 100%;
+      justify-content: flex-start;
+      gap: 0.7rem;
+      padding: 1.05rem 1rem 2.4rem;
+      min-height: 100%;
+      max-width: 100%;
+    }
+
+    .figma-banner__heading {
+      font-size: 36px;
+      line-height: 0.92;
+      letter-spacing: 0;
+      width: 100%;
+    }
+
+    .figma-banner__body {
+      max-width: none;
+      font-size: 16px;
+      line-height: 22px;
+    }
+
+    .figma-banner__button {
+      margin-top: 0.45rem;
+      width: 100%;
+      text-align: center;
+      border-radius: 999px;
+      background: #000;
+      color: #fff;
+      font-size: 1rem;
+      line-height: 1.1;
+      padding: 1.08rem 1.25rem;
+      font-weight: 500;
+      display: block;
+    }
+
+    .figma-banner__button:hover {
+      color: #fff;
+      background: #151515;
+    }
+
+    .figma-banner__stats {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 280px;
+      column-gap: 27.5px;
+      row-gap: 14px;
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      justify-content: center;
+      margin-inline: auto;
+    }
+
+    .figma-banner__stat:last-child {
+      grid-column: 1 / -1;
+      text-align: center;
+    }
+
+    .figma-banner__stats > .figma-banner__stat--divider:nth-last-child(2) {
+      display: none;
+    }
+
+    .figma-banner__stat-value {
+      font-size: 24px;
+      line-height: 32px;
+    }
+
+    .figma-banner__stat-label {
+      font-size: 12px;
+      line-height: 22px;
+      color: rgba(0, 0, 0, 0.6);
+    }
+
+    .figma-banner__image,
+    .figma-banner__background img,
+    .figma-banner__background svg {
+      object-position: center bottom;
+      object-fit: contain;
+      transform: translateY(22px) scale(1.1);
+      transform-origin: bottom center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Figma banner",
+  "tag": "section",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "New Collection"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Summer styles inspired by your Figma concept"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body text",
+      "default": "<p>Use this section for your key campaign, collection launch, or promotional content.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Shop Now"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_in_new_tab",
+      "label": "Open link in new tab",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Desktop image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "Mobile image (optional)"
+    },
+    {
+      "type": "header",
+      "content": "Stats"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_value",
+      "label": "Stat 1 value",
+      "default": "200+"
+    },
+    {
+      "type": "text",
+      "id": "stat_1_label",
+      "label": "Stat 1 label",
+      "default": "International Brands"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_value",
+      "label": "Stat 2 value",
+      "default": "2,000+"
+    },
+    {
+      "type": "text",
+      "id": "stat_2_label",
+      "label": "Stat 2 label",
+      "default": "High-Quality Products"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_value",
+      "label": "Stat 3 value",
+      "default": "30,000+"
+    },
+    {
+      "type": "text",
+      "id": "stat_3_label",
+      "label": "Stat 3 label",
+      "default": "Happy Customers"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        { "value": "page-width", "label": "Page" },
+        { "value": "full-width", "label": "Full" }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "select",
+      "id": "section_height",
+      "label": "Section height",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "range",
+      "id": "corner_radius",
+      "label": "Corner radius",
+      "min": 0,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    }
+  ],
+  "presets": [
+    {
+      "name": "Figma banner",
+      "category": "Banners",
+      "settings": {
+        "eyebrow": "",
+        "heading": "Find clothes that matches your style",
+        "body": "<p>Browse through our diverse range of meticulously crafted garments, designed to bring out your individuality and cater to your sense of style.</p>",
+        "button_label": "Shop Now",
+        "section_width": "full-width",
+        "section_height": "medium",
+        "corner_radius": 0,
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    }
+  ]
+}
+{% endschema %}
